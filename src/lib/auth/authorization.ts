@@ -1,5 +1,3 @@
-import { getServerSession } from "next-auth";
-import { authOptions } from "./config";
 import { Role, Permission, ROLE_PERMISSIONS } from "@/types/auth";
 
 // Check if user has a specific permission
@@ -39,43 +37,7 @@ export function isRole(userRole: Role, role: Role): boolean {
   return userRole === role;
 }
 
-// Server-side: Get current session with authorization check
-export async function getAuthorizedSession(requiredPermission?: Permission) {
-  const session = await getServerSession(authOptions);
-
-  if (!session?.user) {
-    return null;
-  }
-
-  if (requiredPermission && !hasPermission(session.user.permissions, requiredPermission)) {
-    return null;
-  }
-
-  return session;
-}
-
-// Server-side: Check if current user can access based on role
-export async function canAccessByRole(requiredRole: Role): Promise<boolean> {
-  const session = await getServerSession(authOptions);
-  if (!session?.user) return false;
-  return hasRole(session.user.role, requiredRole);
-}
-
-// Server-side: Check if current user can access based on permission
-export async function canAccessByPermission(
-  requiredPermission: Permission
-): Promise<boolean> {
-  const session = await getServerSession(authOptions);
-  if (!session?.user) return false;
-  return hasPermission(session.user.permissions, requiredPermission);
-}
-
 // Get permissions for a role
 export function getPermissionsForRole(role: Role): Permission[] {
   return ROLE_PERMISSIONS[role];
-}
-
-// Check if user is impersonating
-export function isImpersonating(session: any): boolean {
-  return session?.user?.impersonation?.isImpersonating ?? false;
 }

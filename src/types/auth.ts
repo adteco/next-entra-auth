@@ -1,6 +1,3 @@
-import { DefaultSession, DefaultUser } from "next-auth";
-import { JWT, DefaultJWT } from "next-auth/jwt";
-
 // Define available roles
 export enum Role {
   ADMIN = "admin",
@@ -52,41 +49,3 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
   ],
   [Role.GUEST]: [Permission.VIEW_CONTENT],
 };
-
-// Impersonation context
-export interface ImpersonationContext {
-  isImpersonating: boolean;
-  originalUserId?: string;
-  originalUserEmail?: string;
-  originalUserRole?: Role;
-}
-
-// Extended user type
-export interface ExtendedUser extends DefaultUser {
-  id: string;
-  role: Role;
-  permissions: Permission[];
-  tenantId?: string;
-  impersonation?: ImpersonationContext;
-}
-
-// Extend NextAuth types
-declare module "next-auth" {
-  interface Session extends DefaultSession {
-    user: ExtendedUser;
-    accessToken?: string;
-  }
-
-  interface User extends ExtendedUser {}
-}
-
-declare module "next-auth/jwt" {
-  interface JWT extends DefaultJWT {
-    id: string;
-    role: Role;
-    permissions: Permission[];
-    tenantId?: string;
-    accessToken?: string;
-    impersonation?: ImpersonationContext;
-  }
-}

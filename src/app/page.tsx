@@ -1,9 +1,10 @@
-import Link from "next/link";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth/config";
+"use client";
 
-export default async function HomePage() {
-  const session = await getServerSession(authOptions);
+import Link from "next/link";
+import { useAuth } from "@/lib/auth/useAuth";
+
+export default function HomePage() {
+  const { isAuthenticated, signIn } = useAuth();
 
   return (
     <div className="min-h-[calc(100vh-4rem)]">
@@ -20,7 +21,7 @@ export default async function HomePage() {
             permissions, and user impersonation capabilities.
           </p>
           <div className="flex justify-center gap-4">
-            {session ? (
+            {isAuthenticated ? (
               <Link
                 href="/dashboard"
                 className="px-8 py-3 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors"
@@ -28,12 +29,12 @@ export default async function HomePage() {
                 Go to Dashboard
               </Link>
             ) : (
-              <Link
-                href="/auth/signin"
+              <button
+                onClick={signIn}
                 className="px-8 py-3 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors"
               >
-                Sign In with Azure
-              </Link>
+                Sign In with Microsoft
+              </button>
             )}
           </div>
         </div>

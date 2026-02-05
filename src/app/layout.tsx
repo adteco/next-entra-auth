@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import SessionProvider from "@/components/providers/SessionProvider";
+import MsalProvider from "@/components/providers/MsalProvider";
 import Navbar from "@/components/layout/Navbar";
 
 const geistSans = Geist({
@@ -29,10 +29,10 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased bg-gray-50 dark:bg-gray-900 min-h-screen`}
       >
-        <SessionProvider>
+        <MsalProvider>
           <Navbar />
           <main>{children}</main>
-        </SessionProvider>
+        </MsalProvider>
       </body>
     </html>
   );

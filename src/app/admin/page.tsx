@@ -1,24 +1,21 @@
-import { getServerSession } from "next-auth";
-import { redirect } from "next/navigation";
-import { authOptions } from "@/lib/auth/config";
-import { hasPermission } from "@/lib/auth/authorization";
-import { getImpersonatableUsers } from "@/lib/auth/impersonation";
+"use client";
+
+import ProtectedRoute from "@/components/auth/ProtectedRoute";
+import { useAuth } from "@/lib/auth/useAuth";
 import { Permission, Role } from "@/types/auth";
-import ImpersonationControls from "@/components/admin/ImpersonationControls";
 
-export default async function AdminPage() {
-  const session = await getServerSession(authOptions);
+function AdminContent() {
+  const { user, hasPermission } = useAuth();
 
-  if (!session) {
-    redirect("/auth/signin?callbackUrl=/admin");
-  }
+  if (!user) return null;
 
-  // Check for admin panel permission
-  if (!hasPermission(session.user.permissions, Permission.VIEW_ADMIN_PANEL)) {
-    redirect("/dashboard?error=access_denied");
-  }
-
-  const { users } = await getImpersonatableUsers();
+  // Mock users for demo
+  const mockUsers = [
+    { name: "Admin User", email: "admin@example.com", role: Role.ADMIN },
+    { name: "Manager User", email: "manager@example.com", role: Role.MANAGER },
+    { name: "Regular User", email: "user@example.com", role: Role.USER },
+    { name: "Guest User", email: "guest@example.com", role: Role.GUEST },
+  ];
 
   return (
     <div className="p-8">
@@ -52,19 +49,6 @@ export default async function AdminPage() {
           </div>
         </div>
 
-        {/* Impersonation Section */}
-        {hasPermission(session.user.permissions, Permission.IMPERSONATE_USERS) && (
-          <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 mb-8">
-            <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-4">
-              User Impersonation
-            </h2>
-            <p className="text-gray-600 dark:text-gray-400 mb-4">
-              Impersonate a user to view the application from their perspective. You can only impersonate users with equal or lower privileges.
-            </p>
-            <ImpersonationControls users={users} />
-          </div>
-        )}
-
         {/* User Management */}
         <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 mb-8">
           <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-4">
@@ -81,26 +65,21 @@ export default async function AdminPage() {
                 </tr>
               </thead>
               <tbody>
-                {[
-                  { name: "Admin User", email: "admin@example.com", role: Role.ADMIN },
-                  { name: "Manager User", email: "manager@example.com", role: Role.MANAGER },
-                  { name: "Regular User", email: "user@example.com", role: Role.USER },
-                  { name: "Guest User", email: "guest@example.com", role: Role.GUEST },
-                ].map((user, idx) => (
+                {mockUsers.map((u, idx) => (
                   <tr key={idx} className="border-b border-gray-200 dark:border-gray-700">
-                    <td className="py-3 px-4 text-gray-900 dark:text-white">{user.name}</td>
-                    <td className="py-3 px-4 text-gray-600 dark:text-gray-400">{user.email}</td>
+                    <td className="py-3 px-4 text-gray-900 dark:text-white">{u.name}</td>
+                    <td className="py-3 px-4 text-gray-600 dark:text-gray-400">{u.email}</td>
                     <td className="py-3 px-4">
                       <span className={`px-2 py-1 rounded text-xs font-medium ${
-                        user.role === Role.ADMIN
+                        u.role === Role.ADMIN
                           ? "bg-purple-100 text-purple-800 dark:bg-purple-900/20 dark:text-purple-300"
-                          : user.role === Role.MANAGER
+                          : u.role === Role.MANAGER
                           ? "bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-300"
-                          : user.role === Role.USER
+                          : u.role === Role.USER
                           ? "bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-300"
                           : "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
                       }`}>
-                        {user.role.toUpperCase()}
+                        {u.role.toUpperCase()}
                       </span>
                     </td>
                     <td className="py-3 px-4">
@@ -120,9 +99,6 @@ export default async function AdminPage() {
           <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-4">
             Role Permissions
           </h2>
-          <p className="text-gray-600 dark:text-gray-400 mb-4">
-            Overview of permissions assigned to each role in the system.
-          </p>
           <div className="space-y-4">
             {Object.values(Role).map((role) => (
               <div key={role} className="p-4 border border-gray-200 dark:border-gray-700 rounded-lg">
@@ -141,5 +117,13 @@ export default async function AdminPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function AdminPage() {
+  return (
+    <ProtectedRoute requiredPermission={Permission.VIEW_ADMIN_PANEL} fallbackUrl="/dashboard">
+      <AdminContent />
+    </ProtectedRoute>
   );
 }

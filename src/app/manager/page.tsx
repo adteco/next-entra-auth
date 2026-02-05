@@ -1,22 +1,12 @@
-import { getServerSession } from "next-auth";
-import { redirect } from "next/navigation";
-import { authOptions } from "@/lib/auth/config";
-import { hasPermission } from "@/lib/auth/authorization";
+"use client";
+
+import ProtectedRoute from "@/components/auth/ProtectedRoute";
+import { useAuth } from "@/lib/auth/useAuth";
 import { Permission } from "@/types/auth";
 
-export default async function ManagerPage() {
-  const session = await getServerSession(authOptions);
+function ManagerContent() {
+  const { hasPermission } = useAuth();
 
-  if (!session) {
-    redirect("/auth/signin?callbackUrl=/manager");
-  }
-
-  // Check for team view permission
-  if (!hasPermission(session.user.permissions, Permission.VIEW_TEAM)) {
-    redirect("/dashboard?error=access_denied");
-  }
-
-  // Mock team data
   const teamMembers = [
     { id: 1, name: "Alice Johnson", email: "alice@example.com", status: "Active", tasksCompleted: 12 },
     { id: 2, name: "Bob Smith", email: "bob@example.com", status: "Active", tasksCompleted: 8 },
@@ -69,7 +59,6 @@ export default async function ManagerPage() {
                   <th className="text-left py-3 px-4 text-sm font-medium text-gray-500 dark:text-gray-400">Email</th>
                   <th className="text-left py-3 px-4 text-sm font-medium text-gray-500 dark:text-gray-400">Status</th>
                   <th className="text-left py-3 px-4 text-sm font-medium text-gray-500 dark:text-gray-400">Tasks</th>
-                  <th className="text-left py-3 px-4 text-sm font-medium text-gray-500 dark:text-gray-400">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -87,16 +76,6 @@ export default async function ManagerPage() {
                       </span>
                     </td>
                     <td className="py-3 px-4 text-gray-900 dark:text-white">{member.tasksCompleted}</td>
-                    <td className="py-3 px-4 space-x-2">
-                      <button className="text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300 text-sm">
-                        View
-                      </button>
-                      {hasPermission(session.user.permissions, Permission.MANAGE_TEAM) && (
-                        <button className="text-gray-600 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-300 text-sm">
-                          Edit
-                        </button>
-                      )}
-                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -105,7 +84,7 @@ export default async function ManagerPage() {
         </div>
 
         {/* Analytics Section */}
-        {hasPermission(session.user.permissions, Permission.VIEW_ANALYTICS) && (
+        {hasPermission(Permission.VIEW_ANALYTICS) && (
           <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6">
             <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-4">
               Team Analytics
@@ -134,5 +113,13 @@ export default async function ManagerPage() {
         )}
       </div>
     </div>
+  );
+}
+
+export default function ManagerPage() {
+  return (
+    <ProtectedRoute requiredPermission={Permission.VIEW_TEAM} fallbackUrl="/dashboard">
+      <ManagerContent />
+    </ProtectedRoute>
   );
 }
